@@ -216,6 +216,8 @@ Q_SIGNALS:
 protected:
     bool event(QEvent *) override;
 
+	virtual void compressEventInto(QEvent* _pDest, QEvent* _pSrc);
+    virtual void notifyPostedEventRemoved(QObject* receiver, QEvent* event, QPostEventList *postedEvents);
 #  if QT_VERSION < QT_VERSION_CHECK(7, 0, 0)
 #    if !defined(Q_CC_MSVC_ONLY) || Q_CC_MSVC_ONLY > 1951
     QT_DEPRECATED_VERSION_X_6_10("This feature will be removed in Qt 7")
