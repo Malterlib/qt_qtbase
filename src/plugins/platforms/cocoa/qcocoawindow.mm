@@ -623,6 +623,10 @@ void QCocoaWindow::setVisible(bool visible)
 
         if (parentCocoaWindow && window()->type() == Qt::Popup) {
             NSWindow *nativeParentWindow = parentCocoaWindow->nativeWindow();
+
+            if (nativeParentWindow && [nativeParentWindow canBecomeKeyWindow])
+				[nativeParentWindow makeKeyAndOrderFront: nativeParentWindow];
+
             if (m_resizableTransientParent
                 && !(nativeParentWindow.styleMask & NSWindowStyleMaskFullScreen))
                 // A window should not be resizable while a transient popup is open
