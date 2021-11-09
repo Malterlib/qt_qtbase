@@ -58,6 +58,9 @@ endfunction()
 # QT_QDOC_SHOW_INTERNAL - same as the option but can be set as either an environment or
 # cmake variable.
 function(qt_internal_add_docs)
+    if(QT_BUILD_DISABLE_DOCS)
+        return()
+    endif()
 
     if(${ARGC} EQUAL 1)
         # Function called from old generated CMakeLists.txt that was missing the target parameter
