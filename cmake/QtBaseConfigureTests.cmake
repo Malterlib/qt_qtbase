@@ -338,6 +338,7 @@ function(qt_internal_print_cmake_host_and_target_info)
         message(STATUS "CMAKE_CXX_COMPILER_LINKER_FRONTEND_VARIANT: "
             "\"${CMAKE_CXX_COMPILER_LINKER_FRONTEND_VARIANT}\"")
     endif()
+    message(STATUS "QT_FORCE_NO_TOOLS: \"${QT_FORCE_NO_TOOLS}\"")
 endfunction()
 qt_internal_print_cmake_host_and_target_info()
 

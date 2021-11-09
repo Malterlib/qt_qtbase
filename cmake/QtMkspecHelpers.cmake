@@ -119,7 +119,7 @@ macro(qt_internal_setup_platform_definitions_and_mkspec)
         set(QT_QMAKE_TARGET_MKSPEC "${QT_DEFAULT_MKSPEC}" CACHE STRING "QMake target mkspec")
     endif()
 
-    if(CMAKE_CROSSCOMPILING)
+    if(CMAKE_CROSSCOMPILING OR QT_FORCE_NO_TOOLS)
         qt_internal_get_host_info_var_prefix(host_info_var_prefix)
         set(QT_QMAKE_HOST_MKSPEC "${${host_info_var_prefix}_QMAKE_MKSPEC}")
     else()
