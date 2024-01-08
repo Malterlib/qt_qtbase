@@ -1395,18 +1395,18 @@ function(qt_finalize_module target)
         SPI ${module_headers_spi}
     )
 
-    qt_finalize_framework_headers_copy(${target})
+#    qt_finalize_framework_headers_copy(${target})
 
-    get_target_property(no_qmake_support_files "${target}" _qt_no_qmake_support_files)
-    if(NOT no_qmake_support_files)
-        qt_generate_prl_file(${target} "${INSTALL_LIBDIR}")
-        qt_generate_module_pri_file("${target}" ${ARGN})
-    endif()
+#    get_target_property(no_qmake_support_files "${target}" _qt_no_qmake_support_files)
+#    if(NOT no_qmake_support_files)
+#        qt_generate_prl_file(${target} "${INSTALL_LIBDIR}")
+#        qt_generate_module_pri_file("${target}" ${ARGN})
+#    endif()
 
-    get_target_property(no_package_config_file "${target}" _qt_no_package_config_file)
-    if(NOT no_package_config_file)
-        qt_internal_generate_pkg_config_file(${target})
-    endif()
+#    get_target_property(no_package_config_file "${target}" _qt_no_package_config_file)
+#    if(NOT no_package_config_file)
+#        qt_internal_generate_pkg_config_file(${target})
+#    endif()
 
     qt_internal_apply_apple_privacy_manifest(${target})
     qt_internal_apply_swift_apinotes(${target})
