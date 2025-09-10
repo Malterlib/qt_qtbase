@@ -18,6 +18,7 @@
 #include "qloggingcategory.h"
 #include "private/qloggingregistry_p.h"
 #include "qmutex.h"
+#include "qscopedpointer.h"
 #include "qscopeguard.h"
 #include "qstring.h"
 #include "qtcore_tracepoints_p.h"
@@ -1506,7 +1507,7 @@ backtraceFramesForLogMessage(int frameCount,
             else
                 return std::move(function).toUtf8();    // -> QByteArray
         }();
-        auto cleanup = [](auto *p) { free(p); };
+        auto cleanup = [](auto *p) { QScopedPointerPodDeleterNonTracked::cleanup(p); };
         using Ptr = std::unique_ptr<char, decltype(cleanup)>;
         auto demangled = Ptr(abi::__cxa_demangle(fn, nullptr, nullptr, nullptr), cleanup);
 

@@ -725,7 +725,9 @@ FT_BEGIN_HEADER
    * [1]
    * https://learn.microsoft.com/typography/cleartype/truetypecleartype
    */
+#ifndef TT_CONFIG_OPTION_SUBPIXEL_HINTING
 #define TT_CONFIG_OPTION_SUBPIXEL_HINTING
+#endif
 
 
   /**************************************************************************
