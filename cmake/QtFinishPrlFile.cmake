@@ -152,4 +152,5 @@ endforeach()
 file(WRITE "${OUT_FILE}" "${content}")
 
 # Copy the result to its final location, if the contents have changed.
+string(REPLACE "#(CMakeIntermediateDirectory)" "$ENV{CMakeIntermediateDirectory}" FINAL_PRL_FILE_PATH "${FINAL_PRL_FILE_PATH}")
 configure_file("${OUT_FILE}" "${FINAL_PRL_FILE_PATH}" COPYONLY)

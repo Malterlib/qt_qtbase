@@ -1494,7 +1494,6 @@ function(qt6_extract_metatypes target)
     _qt_internal_get_metatypes_build_dir(metatypes_dir "${target}")
 
     set(type_list_file "${metatypes_dir}/${target}_json_file_list.txt")
-    set(type_list_file_manual "${metatypes_dir}/${target}_json_file_list_manual.txt")
 
     set(target_autogen_build_dir "")
     _qt_internal_get_target_autogen_build_dir(${target} target_autogen_build_dir)
@@ -1527,24 +1526,24 @@ function(qt6_extract_metatypes target)
         set(cmake_autogen_info_file "${target_autogen_info_dir}/AutogenInfo.json")
 
         set (use_dep_files FALSE)
-        if (CMAKE_VERSION VERSION_GREATER_EQUAL "3.17") # Requires automoc changes present only in 3.17
-            if(CMAKE_GENERATOR STREQUAL "Ninja" OR
-               CMAKE_GENERATOR STREQUAL "Ninja Multi-Config" OR
-               (CMAKE_GENERATOR MATCHES "Makefiles" AND
-                CMAKE_VERSION VERSION_GREATER_EQUAL "3.28") OR
-               ((CMAKE_GENERATOR STREQUAL "Xcode" OR CMAKE_GENERATOR MATCHES "^Visual Studio ")
-                AND CMAKE_VERSION VERSION_GREATER_EQUAL "4.4"))
-                # CMake 4.4.3+ may not create ${target}_autogen under Visual Studio, which the
-                # non-depfile path needs, so the option is ignored there.
-                if(DEFINED QT_USE_CMAKE_DEPFILES
-                    AND NOT (CMAKE_GENERATOR MATCHES "^Visual Studio "
-                        AND CMAKE_VERSION VERSION_GREATER_EQUAL "4.4"))
-                    set(use_dep_files ${QT_USE_CMAKE_DEPFILES})
-                else()
-                    set(use_dep_files TRUE)
-                endif()
-            endif()
-        endif()
+#        if (CMAKE_VERSION VERSION_GREATER_EQUAL "3.17") # Requires automoc changes present only in 3.17
+#            if(CMAKE_GENERATOR STREQUAL "Ninja" OR
+#               CMAKE_GENERATOR STREQUAL "Ninja Multi-Config" OR
+#               (CMAKE_GENERATOR MATCHES "Makefiles" AND
+#                CMAKE_VERSION VERSION_GREATER_EQUAL "3.28") OR
+#               ((CMAKE_GENERATOR STREQUAL "Xcode" OR CMAKE_GENERATOR MATCHES "^Visual Studio ")
+#                AND CMAKE_VERSION VERSION_GREATER_EQUAL "4.4"))
+#                # CMake 4.4.3+ may not create ${target}_autogen under Visual Studio, which the
+#                # non-depfile path needs, so the option is ignored there.
+#                if(DEFINED QT_USE_CMAKE_DEPFILES
+#                    AND NOT (CMAKE_GENERATOR MATCHES "^Visual Studio "
+#                        AND CMAKE_VERSION VERSION_GREATER_EQUAL "4.4"))
+#                    set(use_dep_files ${QT_USE_CMAKE_DEPFILES})
+#                else()
+#                    set(use_dep_files TRUE)
+#                endif()
+#            endif()
+#        endif()
 
         set(cmake_automoc_parser_timestamp "${type_list_file}.timestamp")
 
@@ -1609,7 +1608,7 @@ function(qt6_extract_metatypes target)
             add_custom_command(OUTPUT ${type_list_file}
                 DEPENDS ${QT_CMAKE_EXPORT_NAMESPACE}::cmake_automoc_parser
                     ${cmake_autogen_timestamp_file}
-                BYPRODUCTS "${cmake_automoc_parser_timestamp}"
+                BYPRODUCTS "${cmake_automoc_parser_timestamp}" "${type_list_file}"
                 COMMAND
                     ${QT_CMAKE_EXPORT_NAMESPACE}::cmake_automoc_parser
                     --cmake-autogen-cache-file "${cmake_autogen_cache_file}"
@@ -1631,12 +1630,8 @@ function(qt6_extract_metatypes target)
     set(manual_dependencies)
     if(arg_MANUAL_MOC_JSON_FILES)
         list(REMOVE_DUPLICATES arg_MANUAL_MOC_JSON_FILES)
-        file(GENERATE
-            OUTPUT ${type_list_file_manual}
-            CONTENT "$<JOIN:$<GENEX_EVAL:${arg_MANUAL_MOC_JSON_FILES}>,\n>"
-        )
-        list(APPEND manual_dependencies ${arg_MANUAL_MOC_JSON_FILES} ${type_list_file_manual})
-        set(manual_args "@${type_list_file_manual}")
+        list(APPEND manual_dependencies ${arg_MANUAL_MOC_JSON_FILES})
+        set(manual_args ${arg_MANUAL_MOC_JSON_FILES})
     endif()
 
     if (NOT manual_args AND NOT automoc_args)
@@ -2253,7 +2248,7 @@ endfunction()
 
 function(__qt_propagate_generated_resource target resource_name generated_source_code output_generated_target)
     get_target_property(type ${target} TYPE)
-    if(type STREQUAL STATIC_LIBRARY)
+    if(type STREQUAL STATIC_LIBRARY AND NOT BUILD_RESOURCES_IN_LIBS)
         get_target_property(resource_count ${target} _qt_generated_resource_target_count)
         if(NOT resource_count)
             set(resource_count "0")

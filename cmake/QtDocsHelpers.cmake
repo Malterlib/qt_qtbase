@@ -354,6 +354,7 @@ function(qt_internal_add_docs)
             "${qdoc_output_dir}/${doc_target}.qhp"
             -o "${qch_file_path}"
             COMMENT "Building QtHelp files for ${target}..."
+            BYPRODUCTS ${qch_file_path}
         )
     endforeach()
     add_dependencies(qch_docs_${target} generate_docs_${target})

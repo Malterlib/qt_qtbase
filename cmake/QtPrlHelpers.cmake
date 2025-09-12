@@ -60,7 +60,8 @@ function(qt_generate_prl_file target install_dir)
         # For MinGW, qmake doesn't have a lib prefix in prl files.
         set(prefix_for_final_prl_name "")
     else()
-        set(prefix_for_final_prl_name "$<TARGET_FILE_PREFIX:${target}>")
+        #get_target_property(target_prefix ${target} PREFIX)
+        set(prefix_for_final_prl_name "lib")
     endif()
 
     # For macOS frameworks, the prl file should be placed under the Resources subdir.
@@ -85,14 +86,16 @@ function(qt_generate_prl_file target install_dir)
     set(prl_step1_path
         "${CMAKE_CURRENT_BINARY_DIR}/preliminary_prl_for_${target}_step1_$<CONFIG>.prl")
 
-    # The final prl file path is passed to the custom command verbatim; its
-    # $<TARGET_FILE_BASE_NAME> genex is evaluated at build time per config.
-    set(final_prl_file_name "${prefix_for_final_prl_name}$<TARGET_FILE_BASE_NAME:${target}>")
+    get_target_property(target_output_name ${target} OUTPUT_NAME)
+
+    # The final prl file path is passed to the custom command verbatim.
+    set(final_prl_file_name "${prefix_for_final_prl_name}${target_output_name}")
     if(ANDROID)
         string(APPEND final_prl_file_name "_${CMAKE_ANDROID_ARCH_ABI}")
     endif()
     string(APPEND final_prl_file_name ".prl")
     qt_path_join(final_prl_file_path "${QT_BUILD_DIR}/${install_dir}" "${final_prl_file_name}")
+    get_filename_component(final_prl_file_path ${final_prl_file_path} ABSOLUTE)
 
     set(prl_step1_content
         "RCC_OBJECTS = ${rcc_objects}
@@ -144,6 +147,7 @@ ${prl_step1_content_libs}
 
     add_custom_command(
         OUTPUT  "${prl_step2_path}"
+        BYPRODUCTS ${final_prl_file_path}
         DEPENDS "${prl_step1_path}"
                 "${QT_CMAKE_DIR}/QtFinishPrlFile.cmake"
                 "${QT_CMAKE_DIR}/QtGenerateLibHelpers.cmake"
