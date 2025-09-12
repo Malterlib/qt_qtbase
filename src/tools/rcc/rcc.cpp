@@ -4,7 +4,20 @@
 // SPDX-License-Identifier: LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
 // Qt-Security score:significant reason:default
 
+#ifdef DMalterlibQtFeatures
+#include <Mib/Core/Core>
+#include <Mib/BuildSystem/BuildSystemDependency>
+#include <QtCore/QString>
+
+NMib::NBuildSystem::CMalterlibDependencyTracker g_Tracker;
+CStr fg_MalterlibStrFromQt(QString const &_Str)
+{
+    return CWStr((ch16 const*)_Str.constData());
+}
+#endif
+
 #include "rcc.h"
+#include <iostream>
 
 #include <qbytearray.h>
 #include <qcryptographichash.h>
@@ -27,6 +40,56 @@
 // Note: A copy of this file is used in Qt Widgets Designer (qttools/src/designer/src/lib/shared/rcc.cpp)
 
 QT_BEGIN_NAMESPACE
+
+namespace
+{
+    struct PathHelpers
+    {
+        PathHelpers(QDir const &basePath)
+            : basePath(basePath)
+        {
+            std::string ReplacePathsString;
+            if (auto *pValue = std::getenv("QT_TOOLS_REPLACE_PATHS"))
+                ReplacePathsString = pValue;
+
+            auto SplitItem = QString::fromStdString(";");
+            auto SplitEquals = QString::fromStdString("=");
+
+            if (!ReplacePathsString.empty())
+            {
+                auto replaceSplit = QString::fromStdString(ReplacePathsString).split(SplitItem);
+                for (auto &replace : replaceSplit)
+                {
+                    if (replace.isEmpty())
+                        continue;
+
+                    auto split = replace.split(SplitEquals);
+                    if (split.size() != 2)
+                        continue;
+                    auto Key = split[0];
+                    auto Value = split[1];
+
+
+                    ReplacePaths[Key] = Value;
+                }
+            }
+        }
+
+        QString CollapseRelativePath(QString const &string)
+        {
+            QString returnValue = string;
+            for (auto &mapping : ReplacePaths)
+                returnValue = returnValue.replace(mapping.first, mapping.second);
+
+            returnValue = basePath.cleanPath(basePath.absoluteFilePath(returnValue));
+
+            return returnValue;
+        }
+
+        QDir basePath;
+        std::map<QString, QString> ReplacePaths;
+    };
+}
 
 using namespace Qt::StringLiterals;
 
@@ -309,6 +372,10 @@ qint64 RCCFileInfo::writeDataBlob(RCCResourceLibrary &lib,
         dedupByContent.insert(key, this);
     }
 
+#ifdef DMalterlibQtFeatures
+	g_Tracker.f_AddInputFile(fg_MalterlibStrFromQt(m_fileInfo.absoluteFilePath()));
+#endif
+
     // Check if compression is useful for this file
     if (data.size() != 0) {
 #if QT_CONFIG(zstd)
@@ -555,6 +622,8 @@ bool RCCResourceLibrary::interpretResourceFile(QIODevice *inputDevice,
     int compressLevel = m_compressLevel;
     int compressThreshold = m_compressThreshold;
 
+    PathHelpers pathHelpers(currentPath);
+
     while (!reader.atEnd()) {
         QXmlStreamReader::TokenType t = reader.readNext();
         switch (t) {
@@ -682,9 +751,10 @@ bool RCCResourceLibrary::interpretResourceFile(QIODevice *inputDevice,
                     alias.remove(0, 3);
                 alias = QDir::cleanPath(m_resourceRoot) + prefix + alias;
 
-                QString absFileName = fileName;
+                QString absFileName = pathHelpers.CollapseRelativePath(fileName);
                 if (QDir::isRelativePath(absFileName))
                     absFileName.prepend(currentPath);
+                
                 QFileInfo file(absFileName);
                 if (file.isDir()) {
                     if (!alias.endsWith(slash))
@@ -700,11 +770,20 @@ bool RCCResourceLibrary::interpretResourceFile(QIODevice *inputDevice,
                         filePaths.emplace_back(entry.filePath());
                     }
 
+#ifdef DMalterlibQtFeatures
+                    TCVector<CStr> FoundFiles;
+#endif
                     // make rcc output deterministic
                     std::sort(filePaths.begin(), filePaths.end());
 
                     for (const QString &filePath : filePaths) {
                         QFileInfo child(filePath);
+#ifdef DMalterlibQtFeatures
+                        auto AbsolutePath = fg_MalterlibStrFromQt(child.absoluteFilePath());
+                        FoundFiles.f_Insert(AbsolutePath);
+
+                        g_Tracker.f_AddInputFile(AbsolutePath);
+#endif
                         const bool arc =
                                 addFile(alias + child.fileName(),
                                         RCCFileInfo(child.fileName(), child, language, territory,
@@ -715,7 +794,14 @@ bool RCCResourceLibrary::interpretResourceFile(QIODevice *inputDevice,
                         if (!arc)
                             m_failedResources.push_back(child.fileName());
                     }
+#ifdef DMalterlibQtFeatures
+                    QDir dir(file.filePath());
+					g_Tracker.f_AddFind(fg_MalterlibStrFromQt(QFileInfo(dir.path()).absoluteFilePath()), true, true, EFileAttrib_File | EFileAttrib_Directory, FoundFiles);
+#endif
                 } else if (listMode || file.isFile()) {
+#ifdef DMalterlibQtFeatures
+					g_Tracker.f_AddInputFile(fg_MalterlibStrFromQt(absFileName));
+#endif
                     const bool arc =
                         addFile(alias,
                                 RCCFileInfo(alias.section(slash, -1),
