@@ -33,6 +33,14 @@
 # else
 Q_FORWARD_DECLARE_OBJC_CLASS(NSImage);
 # endif
+#else
+#  if defined(Q_OS_MACOS)
+     Q_FORWARD_DECLARE_OBJC_CLASS(NSImage);
+     Q_FORWARD_DECLARE_OBJC_CLASS(NSColor);
+#  endif
+#  if defined(QT_PLATFORM_UIKIT)
+     Q_FORWARD_DECLARE_OBJC_CLASS(UIImage);
+#  endif
 #endif
 
 Q_FORWARD_DECLARE_OBJC_CLASS(UIImage);
@@ -61,6 +69,7 @@ Q_GUI_EXPORT QPixmap qt_mac_toQPixmap(const NSImage *image, const QSizeF &size);
 QT_END_NAMESPACE
 
 // @compatibility_alias doesn't work with categories or their methods
+#if defined(Q_OS_MACOS) && defined(__OBJC__) && defined(__cplusplus)
 #define imageFromQImage QT_MANGLE_NAMESPACE(imageFromQImage)
 #define imageFromQIcon QT_MANGLE_NAMESPACE(imageFromQIcon)
 
@@ -75,6 +84,8 @@ QT_END_NAMESPACE
                      withState:(QT_PREPEND_NAMESPACE(QIcon)::State)state;
 + (instancetype)internalImageFromQIcon:(const QT_PREPEND_NAMESPACE(QIcon) &)icon;
 @end
+#endif  // Q_OS_MACOS && __OBJC__ && __cplusplus
+
 QT_BEGIN_NAMESPACE
 #endif // __OBJC__
 
