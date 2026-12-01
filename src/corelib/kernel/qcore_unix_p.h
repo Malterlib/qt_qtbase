@@ -253,11 +253,25 @@ static inline int qt_safe_dup2(int oldfd, int newfd, int flags = FD_CLOEXEC)
     Q_ASSERT(flags == FD_CLOEXEC || flags == 0);
 
     int ret;
-#if QT_CONFIG(dup3)
+#if QT_CONFIG(dup3) && defined(Q_OS_DARWIN)
+    // dup3 is new in macOS 27, and earlier SDKs don't declare it. With an older deployment target it is weakly
+    // linked, and null on earlier systems. This runs in the child of a fork, where __builtin_available isn't safe:
+    // its first use initializes itself with dlsym.
+#  if defined(__MAC_27_0)
+QT_WARNING_PUSH
+QT_WARNING_DISABLE_CLANG("-Wunguarded-availability-new")
+    if (&::dup3 != nullptr) {
+        QT_EINTR_LOOP(ret, ::dup3(oldfd, newfd, flags ? O_CLOEXEC : 0));
+        return ret;
+    }
+QT_WARNING_POP
+#  endif
+#elif QT_CONFIG(dup3)
     // use dup3
     QT_EINTR_LOOP(ret, ::dup3(oldfd, newfd, flags ? O_CLOEXEC : 0));
     return ret;
-#else
+#endif
+#if !QT_CONFIG(dup3) || defined(Q_OS_DARWIN)
     QT_EINTR_LOOP(ret, ::dup2(oldfd, newfd));
     if (ret == -1)
         return -1;
