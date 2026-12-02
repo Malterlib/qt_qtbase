@@ -365,10 +365,11 @@ To convertImplicit(const From& from)
 
     template <typename T, typename UniqueType = void> constexpr inline
     bool TypeIsCompleteOrVoid = is_complete<T, UniqueType>::value || std::is_void_v<T>;
+    // Avoid instantiating the default is_complete specialization here for opaque
+    // pointers. A later check of the pointee may see its definition.
     template <typename T> constexpr inline
     bool PointerIsSuitableForMetaTypeHelper =
-            IsPointerDeclaredOpaque<T>::value
-            || is_complete<std::remove_pointer_t<T>>::value;
+            std::disjunction_v<IsPointerDeclaredOpaque<T>, is_complete<std::remove_pointer_t<T>>>;
     template <typename T, typename UniqueType = void> constexpr inline
     bool TypeIsSuitableForMetaType =
             TypeIsCompleteOrVoid<T, UniqueType>
