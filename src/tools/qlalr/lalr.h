@@ -42,6 +42,14 @@ typedef QMultiMap<Name, RulePointer> RuleMap;
 typedef std::list<State> StateList;
 typedef StateList::iterator StatePointer;
 
+// Defined in lalr.cpp. The sets and maps of these iterators compare them in every file that uses them, and libc++ 23
+// looks the comparison up where the container code is instantiated.
+namespace std {
+bool operator < (Name a, Name b);
+bool operator < (ItemPointer a, ItemPointer b);
+bool operator < (StatePointer a, StatePointer b);
+}
+
 // arrows
 typedef QMap<Name, StatePointer> Bundle;
 
