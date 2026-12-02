@@ -42,6 +42,14 @@ typedef QMultiMap<Name, RulePointer> RuleMap;
 typedef std::list<State> StateList;
 typedef StateList::iterator StatePointer;
 
+// In C++26 mode, libc++ needs the Name overload visible here when it
+// instantiates the inline NameSet lookups below.
+namespace std {
+bool operator < (Name a, Name b);
+bool operator < (ItemPointer a, ItemPointer b);
+bool operator < (StatePointer a, StatePointer b);
+}
+
 // arrows
 typedef QMap<Name, StatePointer> Bundle;
 
