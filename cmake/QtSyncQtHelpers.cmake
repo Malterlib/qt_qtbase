@@ -215,7 +215,7 @@ function(qt_internal_target_sync_headers target
 
     # --- Run only Core at configure, and disable all build-time syncqt targets ---
     if(NOT QT_ENABLE_SYNCQT_DYNAMIC)
-      if(target MATCHES "^(Core(_A)?|Gui(_A)?|Network(_A)?|DBus(_A)?|Svg(Widgets)?|OpenGL(Widgets)?|Sql|ShaderTools|Tools|Widgets|Help|PrintSupport|StateMachine|Concurrent|PacketProtocol(Private)?|Test|Scxml(GlobalPrivate)?|Qml.*|Quick.*|UiPlugin|Designer|UiTools|ActiveQt|Ax(Container|Server|Base|BasePrivate)|Graphs.*)$")
+      if(target MATCHES "^(Core(_A)?|Gui(_A)?|Network(_A)?|DBus(_A)?|Svg(Widgets)?|OpenGL(Widgets)?|Sql|ShaderTools|Tools|Widgets|Help|PrintSupport|StateMachine|Concurrent|PacketProtocol(Private)?|Test|Scxml(GlobalPrivate)?|Qml.*|Quick.*|UiPlugin|Designer|UiTools|ActiveQt|Ax(Container|Server|Base|BasePrivate))$")
         # Get the path to the configure-time syncqt executable (IMPORTED target)
         get_target_property(_syncqt_exe ${QT_CMAKE_EXPORT_NAMESPACE}::syncqt IMPORTED_LOCATION)
         if(NOT EXISTS "${_syncqt_exe}")
