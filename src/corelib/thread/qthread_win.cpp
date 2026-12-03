@@ -10,6 +10,7 @@
 #include <private/qeventdispatcher_win_p.h>
 #include "qloggingcategory.h"
 #include "qmutex.h"
+#include "qspan.h"
 #include <private/quniquehandle_types_p.h>
 #include <private/qwin32ticks_p.h>
 
