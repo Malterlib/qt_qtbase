@@ -39,7 +39,7 @@ namespace
             : basePath(basePath)
         {
             std::string ReplacePathsString;
-            if (auto *pValue = std::getenv("QT_TOOLS_REPLACE_PATHS"))
+            if (auto *pValue = std::getenv("MalterlibImportReplacePaths"))
                 ReplacePathsString = pValue;
 
             auto SplitItem = QString::fromStdString(";");
@@ -53,11 +53,12 @@ namespace
                     if (replace.isEmpty())
                         continue;
 
-                    auto split = replace.split(SplitEquals);
-                    if (split.size() != 2)
+                    // Paths can contain =, so only the first separates
+                    auto iSeparator = replace.indexOf(SplitEquals);
+                    if (iSeparator < 0)
                         continue;
-                    auto Key = split[0];
-                    auto Value = split[1];
+                    auto Key = replace.left(iSeparator);
+                    auto Value = replace.mid(iSeparator + 1);
 
 
                     ReplacePaths[Key] = Value;
